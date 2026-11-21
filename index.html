@@ -24,6 +24,11 @@ contacted for any of this work.</p>
 <h2>Writeups</h2>
 <ul class="postlist">
   <li>
+    <p class="date">2026-11-22 · tags: <span class="tags"><a href="#t-fltk" id="t-fltk">FLTK</a>, <a href="#t-bmp" id="t-bmp">BMP</a>, <a href="#t-incomplete" id="t-incomplete">incomplete fix</a>, <a href="#t-verify" id="t-verify">verification</a>, <a href="#t-memcor2" id="t-memcor2">memory corruption</a></span></p>
+    <p class="t"><a href="/writeups/fltk-incomplete-fix.html">The fix moved the bug: a complete incomplete-fix arc on FLTK (CVE-2026-116724)</a></p>
+    <p class="d">The fix for CVE-2026-116724 closed the allocation overflow but left the row-pointer wrap; reported with a tested fix shape, a two-site fix shipped in ~49h, independent ASan replay verified clean, closed cooperatively in ~56h.</p>
+  </li>
+  <li>
     <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-vvdec" id="t-vvdec">vvdec</a>, <a href="#t-vvc" id="t-vvc">VVC/H.266</a>, <a href="#t-memcor" id="t-memcor">memory corruption</a>, <a href="#t-fuzz" id="t-fuzz">fuzzing</a>, <a href="#t-disclosure" id="t-disclosure">disclosure</a></span></p>
     <p class="t"><a href="/writeups/vvdec-campaign.html">From issue to advisory: the vvdec campaign</a></p>
     <p class="d">Four credited GitHub security advisories in the Fraunhofer HHI VVC/H.266 decoder — one HIGH use-after-free write and three out-of-bounds reads — from fuzz harness to publication.</p>
