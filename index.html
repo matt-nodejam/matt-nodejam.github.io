@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Jesc — security writeups</title>
+<meta name="description" content="Security research writeups by Matt Jesc (matt-nodejam): memory corruption in media parsers, TLS-stack hardening, exploitation case studies. Disclosure-first.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header class="site">
+  <p class="title"><a href="/">Matt Jesc — security writeups</a></p>
+  <p class="byline">Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>) · independent security researcher, Nodejam</p>
+</header>
+
+<p>Offensive security, memory corruption, model and file-format parsers, and
+measurement of AI-assisted security tooling. Everything here describes work
+reported to the affected maintainers through their preferred channel and
+published only after the public record exists — disclosure-first, verified
+hands-on against pinned versions. No third-party production system was
+contacted for any of this work.</p>
+
+<h2>Writeups</h2>
+<ul class="postlist">
+  <li>
+    <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-vvdec" id="t-vvdec">vvdec</a>, <a href="#t-vvc" id="t-vvc">VVC/H.266</a>, <a href="#t-memcor" id="t-memcor">memory corruption</a>, <a href="#t-fuzz" id="t-fuzz">fuzzing</a>, <a href="#t-disclosure" id="t-disclosure">disclosure</a></span></p>
+    <p class="t"><a href="/writeups/vvdec-campaign.html">From issue to advisory: the vvdec campaign</a></p>
+    <p class="d">Four credited GitHub security advisories in the Fraunhofer HHI VVC/H.266 decoder — one HIGH use-after-free write and three out-of-bounds reads — from fuzz harness to publication.</p>
+  </li>
+  <li>
+    <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-nginx" id="t-nginx">nginx</a>, <a href="#t-tls" id="t-tls">TLS</a>, <a href="#t-sslpreread" id="t-sslpreread">ssl_preread</a>, <a href="#t-hardening" id="t-hardening">hardening</a>, <a href="#t-diff" id="t-diff">differential testing</a></span></p>
+    <p class="t"><a href="/writeups/nginx-ssl-preread-hardening.html">Six malformed ClientHello forms nginx still parses: the ssl_preread hardening note</a></p>
+    <p class="d">A local differential lab for <code>ngx_stream_ssl_preread_module</code> after the CVE-2026-123640 fixes: where preread is still more lenient than the TLS stacks it fronts.</p>
+  </li>
+  <li>
+    <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-nginx2" id="t-nginx2">nginx</a>, <a href="#t-http2" id="t-http2">HTTP/2</a>, <a href="#t-cve" id="t-cve">CVE replay</a>, <a href="#t-wip" id="t-wip">in progress</a></span></p>
+    <p class="t"><a href="/writeups/cve-2026-123007-replay.html">CVE-2026-123007 replay — coming soon</a></p>
+    <p class="d">A replay study of the nginx HTTP/2 flow-control heap overflow, in progress. Placeholder page; no technical content yet.</p>
+  </li>
+</ul>
+
+<footer class="site">
+  <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).
+  Source repository: <a href="https://github.com/matt-nodejam/security-writeups">matt-nodejam/security-writeups</a> (MIT).
+  All writeups disclosure-first; reproduction steps verified hands-on against pinned versions.</p>
+</footer>
+</main>
+</body>
+</html>
