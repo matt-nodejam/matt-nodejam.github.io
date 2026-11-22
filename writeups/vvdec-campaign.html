@@ -129,7 +129,7 @@ opened 2026-10-18, was still unmerged — so shipped releases remained
 affected). The maintainer added them as co-credited reporter on our advisory.
 Independent confirmation from two methods — fuzzing and reading — is exactly
 what you want on a small edge-case bug.</p>
-<p><strong>Outcome:</strong> filed privately 2026-11-12; fix merged 2026-11-17; published
+<p><strong>Outcome:</strong> filed privately 2026-11-11; fix merged 2026-11-17; published
 2026-11-20 at Medium with dual reporter credit.</p>
 
 <h3>3. The subtle one: LMCS reshaping overread after an SPS change (GHSA-qgqj-f693-2fqc)</h3>
@@ -149,7 +149,7 @@ indexes 16-entry LMCS pivot LUTs with a pixel-derived, unchecked index. He
 re-titled and re-scoped the advisory (CWE-125, CVSS 4.3), merged the fix
 (PR #472) on 2026-11-18, and left the credit intact. When a maintainer
 improves your root cause, the report was worth filing.</p>
-<p><strong>Outcome:</strong> filed privately 2026-11-12; accepted 2026-11-17; fix merged
+<p><strong>Outcome:</strong> filed privately 2026-11-11; accepted 2026-11-17; fix merged
 2026-11-18; published 2026-11-20 at Medium.</p>
 
 <h3>4. The reading one: wrap-around desync, stale PPS (GHSA-f7mj-r2mj-rfvh)</h3>
@@ -194,10 +194,9 @@ the maintainer&rsquo;s downward re-scope of the LMCS advisory was correct.</li>
 <table>
 <tr><th>Date (2026)</th><th>Event</th></tr>
 <tr><td>Nov 8</td><td>Target scouted; canary certified both directions; overnight campaign; fillGrey UAF filed privately (evening)</td></tr>
-<tr><td>Nov 11</td><td>Maintainer accepts the UAF report; corrects root cause</td></tr>
-<tr><td>Nov 12</td><td>1,167-artifact triage &rarr; <code>getNalUnitType</code> and LMCS reshaping advisories filed privately</td></tr>
-<tr><td>Nov 13</td><td>Wrap-desync posted as public issue #469</td></tr>
-<tr><td>Nov 14</td><td>Fix PR #470 opened; our 5-variant no-bypass battery on the fix build; LMCS PoC streams delivered in-thread</td></tr>
+<tr><td>Nov 11</td><td>Maintainer accepts the UAF report; corrects root cause; the 1,167-artifact triage lands <code>getNalUnitType</code> and LMCS reshaping, both filed privately</td></tr>
+<tr><td>Nov 13</td><td>Wrap-desync posted as public issue #469; fix PR #470 opened</td></tr>
+<tr><td>Nov 14</td><td>Our 5-variant no-bypass battery on the fix build; LMCS PoC streams delivered in-thread</td></tr>
 <tr><td>Nov 16</td><td>FillGrey fix (PR #468) merged</td></tr>
 <tr><td>Nov 17</td><td>Fix PRs #458 and #470 merged; LMCS advisory accepted</td></tr>
 <tr><td>Nov 18</td><td>LMCS root cause unified; fix (PR #472) merged</td></tr>

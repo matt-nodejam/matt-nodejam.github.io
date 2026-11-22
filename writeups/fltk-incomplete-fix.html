@@ -60,7 +60,7 @@ promotes the pixel-buffer allocation to 64 bits:</p>
 +  array = new uchar[(size_t)width * height * dstBDepth];</code></pre>
 <p>Below it, the per-row pointer still computes its offset in 32 bits:</p>
 <pre><code>for (y = start_y; y != end_y; y += row_order) {
-    ptr = (uchar *)array + y * width * bDepth;      /* release-1.4.5, line 308 */</code></pre>
+    ptr = (uchar *)array + y * width * bDepth;      /* release-1.4.5, line 304 */</code></pre>
 <p><code>y</code>, <code>width</code> and <code>bDepth</code> are all <code>int</code>, so <code>y * width * bDepth</code> wraps
 exactly the way the allocation used to. <code>ptr</code> is set from it on the first
 row, before any pixel is read, and a tall image overflows the product
