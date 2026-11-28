@@ -28,7 +28,7 @@ how the target was picked, how the harness was qualified, how each bug was
 found and verified, and what the maintainers did with the reports.</p>
 
 <p>All reproduction steps were verified hands-on against pinned versions; every
-artifact referenced is public.</p>
+referenced artifact is public or reconstructable from public material.</p>
 
 <h2>The four advisories</h2>
 <table>
@@ -45,8 +45,8 @@ appeared on the records.)</p>
 <h2>Picking the target</h2>
 <p>On 8 November 2026, vvdec ticked every box on our target screen:</p>
 <ul>
-<li><strong>Fresh security history.</strong> An October 2026 batch of five CVEs had just
-landed, and at least one was still live on the newest release tag (v3.2.1),
+<li><strong>Fresh security history.</strong> An October 2026 batch of five advisories, four of them with CVE IDs, had
+just landed, and at least one was still live on the newest release tag (v3.2.1),
 meaning the class of bug (parameter-set confusion driving memory errors)
 had recent, reproducible precedent in the code.</li>
 <li><strong>No upstream fuzzing.</strong> vvdec had no OSS-Fuzz integration at the time, and
@@ -213,8 +213,9 @@ fast and well. This campaign reports bugs; they shipped the fixes.</p>
 <hr>
 
 <p><em>All reproduction steps verified hands-on against pinned versions; every
-artifact referenced is public. Testing was confined to locally built
-software; no third-party production system was contacted.</em></p>
+referenced artifact is public or reconstructable from public material. Testing was confined to locally built
+software; no third-party production system was contacted. The PoC
+bitstreams went to the maintainers through the private advisory process.</em></p>
 
 <footer class="site">
   <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).

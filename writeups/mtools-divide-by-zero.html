@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One zero byte: GNU mtools CVE-2026-137327 — Matt Jesc</title>
-<meta name="description" content="One flipped byte in a FAT boot sector aborts mdir, minfo and mtype with SIGFPE on x86_64, 4.0.23 through 4.0.50. Disclosed on the info-mtools list with a tested patch; CVE-2026-137327 published 2026-11-26.">
+<meta name="description" content="One flipped byte in a FAT boot sector aborts mdir, minfo and mtype with SIGFPE on x86_64, 4.0.32 through 4.0.50. Disclosed on the info-mtools list with a tested patch; CVE-2026-137327 published 2026-11-26.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -20,14 +20,15 @@
 <p><strong>TL;DR:</strong> mtools divides by the boot sector's
 sectors-per-cluster field without checking it for zero. Flip that one byte
 to 0x00 in an otherwise valid FAT image and mdir, minfo and mtype abort
-with SIGFPE on x86_64, on every version I tested, from 4.0.23 to 4.0.50. I
-disclosed it on the info-mtools list on 2026-11-03 with a tested patch and
-a working reproducer image. VulnCheck published
+with SIGFPE on x86_64 on every version I tested from 4.0.32 to 4.0.50
+(4.0.23 aborts for mdir and mtype only). I disclosed it on the info-mtools
+list on 2026-11-03 with a tested patch and a working reproducer image.
+VulnCheck published
 <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-137327">CVE-2026-137327</a>
 on 2026-11-26 with finder credit.</p>
 
 <p>All reproduction steps were verified hands-on against pinned versions;
-every artifact referenced is public.</p>
+every referenced artifact is public or reconstructable from public material.</p>
 
 <h2>The bug</h2>
 <p>The boot sector's sectors-per-cluster byte feeds <code>cluster_size</code>,
@@ -84,8 +85,9 @@ disclosure 2026-11-03, CVE publication 2026-11-26.</p>
 
 <footer class="site">
   <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).
-  Source repository: <a href="https://github.com/matt-nodejam/security-writeups">matt-nodejam/security-writeups</a> (MIT).
-  All writeups disclosure-first; reproduction steps verified hands-on against pinned versions.</p>
+  <a href="https://github.com/matt-nodejam/security-writeups/blob/main/writeups/2026-11-one-zero-byte-mtools-cve-2026-137327.md">View source on GitHub</a> ·
+  Source repository: <a href="https://github.com/matt-nodejam/security-writeups">matt-nodejam/security-writeups</a> (MIT) ·
+  <a href="/">All writeups</a></p>
 </footer>
 </main>
 </body>

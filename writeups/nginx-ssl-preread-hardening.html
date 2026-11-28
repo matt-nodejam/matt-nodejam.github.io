@@ -24,13 +24,13 @@ we asked a narrower question: <em>after</em> the fixes, how strict is <code>ssl_
 compared with the TLS stacks it typically fronts? A local differential lab
 (nginx 1.31.9 with <code>ssl_preread</code> map routing, OpenSSL and Go backends, 17
 hand-built ClientHellos) found six malformed forms preread still parses and
-routes on while both backends refuse them. This is a hardening-consistency
+routes on: four of them both backends refuse, and two more they accept. This is a hardening-consistency
 note, not a vulnerability report: no memory-safety issue, no demonstrated
 bypass, and it is filed publicly as
 <a href="https://github.com/nginx/nginx/issues/2013">nginx/nginx#2013</a>.</p>
 
 <p>All reproduction steps were verified hands-on against pinned versions; every
-artifact referenced is public.</p>
+referenced artifact is public or reconstructable from public material.</p>
 
 <h2>Context</h2>
 <p>On 2026-11-18, F5 published the nginx 1.31.9 security advisories, including
@@ -141,7 +141,7 @@ discretion.</p>
 <hr>
 
 <p><em>All reproduction steps verified hands-on against pinned versions; every
-artifact referenced is public. All testing was local, on loopback interfaces
+referenced artifact is public or reconstructable from public material. All testing was local, on loopback interfaces
 only; no third-party system was contacted.</em></p>
 
 <footer class="site">
