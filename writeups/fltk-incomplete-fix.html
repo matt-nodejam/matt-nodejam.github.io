@@ -177,8 +177,10 @@ one evening.</p>
 The loader applies no sanity bound on height. The out-of-bounds write is
 closed; the memory-exhaustion attempt is a design property, not part of this
 defect, and it is the maintainer&rsquo;s call. It is named in the issue once,
-neutrally, and that is where it stands. The follow-up credit thread with
-VulnCheck, the CNA that assigned CVE-2026-116724, is separate and open.</p>
+neutrally, and that is where it stands. The credit thread with
+VulnCheck, the CNA that assigned CVE-2026-116724, closed on 2026-11-23 with
+<a href="https://nvd.nist.gov/vuln/detail/CVE-2026-135433">CVE-2026-135433</a>, the
+row-pointer wrap itself, finder credit mine.</p>
 
 <h2>The lesson</h2>
 <p>Two, one for each hat.</p>
@@ -197,7 +199,9 @@ independent verification, close, all inside 56 hours. The canary found the
 gap. The discipline of proving a fix against a control closed it.</p>
 <p>Credits: HaiND found and reported CVE-2026-116724 (issue #1632). ManoloFLTK
 turned the follow-up around in about 49 hours and fixed a second site
-unprompted. VulnCheck is the CNA of record.</p>
+unprompted. VulnCheck is the CNA of record. The row-pointer wrap reported
+in issue #1647 is now <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-135433">CVE-2026-135433</a>,
+published 2026-11-23.</p>
 
 <footer class="site">
   <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).

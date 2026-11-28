@@ -18,15 +18,15 @@
 <p class="meta">2026-11 · Matt Jesc, Nodejam · tags: nginx, TLS, ssl_preread, hardening, differential testing</p>
 
 <p><strong>TL;DR:</strong> After F5&rsquo;s 1.31.9 security wave fixed
-<a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123640">CVE-2026-123640</a> —
-forged <code>ngx_stream_ssl_preread_module</code> variables from a crafted ClientHello —
+<a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123640">CVE-2026-123640</a>,
+forged <code>ngx_stream_ssl_preread_module</code> variables from a crafted ClientHello,
 we asked a narrower question: <em>after</em> the fixes, how strict is <code>ssl_preread</code>
 compared with the TLS stacks it typically fronts? A local differential lab
 (nginx 1.31.9 with <code>ssl_preread</code> map routing, OpenSSL and Go backends, 17
 hand-built ClientHellos) found six malformed forms preread still parses and
 routes on while both backends refuse them. This is a hardening-consistency
-note, not a vulnerability report — no memory-safety issue, no demonstrated
-bypass — and it is filed publicly as
+note, not a vulnerability report: no memory-safety issue, no demonstrated
+bypass, and it is filed publicly as
 <a href="https://github.com/nginx/nginx/issues/2013">nginx/nginx#2013</a>.</p>
 
 <p>All reproduction steps were verified hands-on against pinned versions; every
@@ -56,7 +56,7 @@ allowlisted pool and a default pool.</li>
 <li><strong>Backends:</strong> OpenSSL (via Python 3.12 <code>ssl</code>, SNI callback logging) and
 Go 1.27.4 <code>crypto/tls</code> (<code>GetConfigForClient</code> logging). GnuTLS was not
 tested.</li>
-<li><strong>Corpus:</strong> 17 hand-built ClientHello records — 6 controls and 11 variants.
+<li><strong>Corpus:</strong> 17 hand-built ClientHello records, 6 controls and 11 variants.
 Two of the controls are the exact shapes 1.31.9&rsquo;s fixes decline; both were
 verified declined, confirming the published fixes work as intended in our
 build.</li>
@@ -86,7 +86,7 @@ size alone, without reading the version list; OpenSSL rejects
 <li><strong>Legacy <code>client_version</code> never sanity-checked</strong> when <code>supported_versions</code>
 is absent (any two bytes accepted into the version state).</li>
 <li><strong>Trailing-dot SNI</strong> (<code>name.example.</code>) misses exact-match maps by one byte
-and falls to the default pool — a normalization footgun, suggested as a
+and falls to the default pool, a normalization footgun, suggested as a
 documentation note rather than a parser change.</li>
 </ol>
 
@@ -111,11 +111,11 @@ t11 SNI trailing dot          | allowed.local.   | default-pool  | accept-parse 
 t15 ALPN list two protocols   | allowed.local    | allowed-pool  | accept-parse allowed.local         | -
 t16 supver garbage only       | allowed.local    | allowed-pool  | reject unsupported_protocol        | accept-parse; SupportedVersions=[31354] exposed; reject at negotiation</code></pre>
 
-<p>The row worth staring at is <strong>t04</strong>: SNI list <code>[b,a]</code> with <code>a</code> allowlisted —
+<p>The row worth staring at is <strong>t04</strong>: SNI list <code>[b,a]</code> with <code>a</code> allowlisted:
 preread routes on <code>b</code> (first entry) while the list contains an allowlisted
-name. No case in the corpus produced a routed-on-X / served-Y divergence —
+name. No case in the corpus produced a routed-on-X / served-Y divergence:
 every lenient form is either parsed identically by backend and preread, or
-refused by the backend — which is exactly why this is filed as a
+refused by the backend, which is exactly why this is filed as a
 hardening-consistency note and not a vulnerability.</p>
 
 <h2>Suggested hardening</h2>
