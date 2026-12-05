@@ -3,153 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Six malformed ClientHello forms nginx still parses — Matt Jesc</title>
-<meta name="description" content="A differential lab for ngx_stream_ssl_preread_module after the CVE-2026-123640 fixes: where preread is still more lenient than the TLS stacks it fronts.">
-<link rel="stylesheet" href="/style.css">
+<title>Matt Jesc: this write-up moved</title>
+<link rel="canonical" href="https://mattjesc.github.io/writeups/nginx-ssl-preread-hardening.html">
+<meta http-equiv="refresh" content="0; url=https://mattjesc.github.io/writeups/nginx-ssl-preread-hardening.html">
+<style>body{margin:0;font:17px/1.6 Helvetica,Arial,sans-serif;background:#fdfdfc;color:#1a1a1a}main{max-width:34rem;margin:0 auto;padding:22vh 1.25rem 4rem}h1{font-size:1.5rem;margin:0 0 .6rem}p{margin:.4rem 0 1.4rem;color:#445}a.go{display:inline-block;padding:.7rem 1.3rem;background:#0b4c8c;color:#fff;border-radius:5px;text-decoration:none}a.go:hover{opacity:.88}@media(prefers-color-scheme:dark){body{background:#16181d;color:#d7dae0}p{color:#8b93a1}a.go{background:#6db3f9;color:#10131a}}</style>
 </head>
 <body>
 <main>
-<header class="site">
-  <p class="title"><a href="/">Matt Jesc — security writeups</a></p>
-  <p class="byline">Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>) · independent security researcher, Nodejam</p>
-</header>
-
-<h1>Six malformed ClientHello forms nginx still parses: the ssl_preread hardening note</h1>
-<p class="meta">2026-11 · Matt Jesc, Nodejam · tags: nginx, TLS, ssl_preread, hardening, differential testing</p>
-
-<p><strong>TL;DR:</strong> After F5&rsquo;s 1.31.9 security wave fixed
-<a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123640">CVE-2026-123640</a>,
-forged <code>ngx_stream_ssl_preread_module</code> variables from a crafted ClientHello,
-we asked a narrower question: <em>after</em> the fixes, how strict is <code>ssl_preread</code>
-compared with the TLS stacks it typically fronts? A local differential lab
-(nginx 1.31.9 with <code>ssl_preread</code> map routing, OpenSSL and Go backends, 17
-hand-built ClientHellos) found six malformed forms preread still parses and
-routes on: four of them both backends refuse, and two more they accept. This is a hardening-consistency
-note, not a vulnerability report: no memory-safety issue, no demonstrated
-bypass, and it is filed publicly as
-<a href="https://github.com/nginx/nginx/issues/2013">nginx/nginx#2013</a>.</p>
-
-<p>All reproduction steps were verified hands-on against pinned versions; every
-referenced artifact is public or reconstructable from public material.</p>
-
-<h2>Context</h2>
-<p>On 2026-11-18, F5 published the nginx 1.31.9 security advisories, including
-<a href="https://my.f5.com/manage/s/article/K000163935">CVE-2026-123640</a>: with
-<code>ngx_stream_ssl_preread_module</code> configured, a specially crafted ClientHello
-causes forged values of the preread variables, affecting virtual server
-selection, and can disagree with a proxied server that terminates TLS
-without TLS 1.3 support. The 1.31.9 fixes make preread <em>decline</em> two
-malformed SNI shapes (duplicate SNI extension, empty SNI list) instead of
-routing on them.</p>
-<p>That established a principle worth testing: preread should apply roughly the
-ClientHello strictness of the stacks it fronts. Declined input upstream is
-cheap; a routing decision made on input the destination stack will refuse is
-a wrong-pool connection waiting to happen.</p>
-
-<h2>The differential lab</h2>
-<p>Everything ran locally on loopback; no third-party system was contacted.</p>
-<ul>
-<li><strong>Frontend:</strong> nginx 1.31.9, built with
-<code>--with-stream --with-stream_ssl_preread_module</code>,
-<code>ssl_preread on</code>, and <code>map $ssl_preread_server_name</code> routing between an
-allowlisted pool and a default pool.</li>
-<li><strong>Backends:</strong> OpenSSL (via Python 3.12 <code>ssl</code>, SNI callback logging) and
-Go 1.27.4 <code>crypto/tls</code> (<code>GetConfigForClient</code> logging). GnuTLS was not
-tested.</li>
-<li><strong>Corpus:</strong> 17 hand-built ClientHello records, 6 controls and 11 variants.
-Two of the controls are the exact shapes 1.31.9&rsquo;s fixes decline; both were
-verified declined, confirming the published fixes work as intended in our
-build.</li>
-<li><strong>Runner:</strong> each hello goes to the frontend; the runner correlates the
-chosen pool with what each backend actually parsed or rejected. The Go
-column was produced by sending corpus hellos directly to the Go backend
-and reading its one-line-per-connection verdict log.</li>
-</ul>
-<p>The full corpus generator, lab runner, nginx.conf and Go server are inline
-in <a href="https://github.com/nginx/nginx/issues/2013">the issue</a>.</p>
-
-<h2>The six leniencies</h2>
-<ol>
-<li><strong>Multi-entry SNI list</strong> (<code>[a.example, b.example]</code>): preread routes on the
-<em>first</em> entry and silently skips the rest; both OpenSSL and Go reject the
-whole ClientHello.</li>
-<li><strong>Odd <code>cipher_suites</code> length</strong>: preread accepts and routes; OpenSSL
-rejects (<code>error_in_received_cipher_list</code>), Go rejects at decode.</li>
-<li><strong>Zero-length <code>compression_methods</code></strong>: preread accepts and routes; OpenSSL
-rejects (<code>no_compression_specified</code>); Go parses the SNI, then rejects at
-negotiation.</li>
-<li><strong><code>supported_versions</code> listing only non-protocol versions</strong>: the preread
-state machine marks the session TLSv1.3 from the extension&rsquo;s presence and
-size alone, without reading the version list; OpenSSL rejects
-(<code>unsupported_protocol</code>), and Go exposes the garbage versions in
-<code>ClientHelloInfo.SupportedVersions</code> before rejecting.</li>
-<li><strong>Legacy <code>client_version</code> never sanity-checked</strong> when <code>supported_versions</code>
-is absent (any two bytes accepted into the version state).</li>
-<li><strong>Trailing-dot SNI</strong> (<code>name.example.</code>) misses exact-match maps by one byte
-and falls to the default pool, a normalization footgun, suggested as a
-documentation note rather than a parser change.</li>
-</ol>
-
-<h2>The 17-row result table</h2>
-<p>As published in the issue (2026-11-20 lab run):</p>
-<pre><code>item                          | preread SNI      | pool chosen   | OpenSSL backend                    | Go backend
-c01 control single allowed    | allowed.local    | allowed-pool  | accept-parse allowed.local         | accept-parse allowed.local
-c02 control single evil       | evil.example     | default-pool  | accept-parse evil.example          | accept-parse evil.example
-c03 control no SNI            | (none)           | default-pool  | accept-parse (none)                | -
-c13 control empty SNI list    | - (declined)     | default-pool  | reject bad_extension               | -
-c14 control duplicate SNI ext | - (declined)     | default-pool  | reject bad_extension               | -
-c12 control trailing bytes    | allowed.local    | allowed-pool  | accept-parse allowed.local         | accept-parse allowed.local
-t03 SNI list [a,b]            | allowed.local    | allowed-pool  | reject bad_extension               | reject error-decoding-message
-t04 SNI list [b,a]            | evil.example     | default-pool  | reject bad_extension               | reject error-decoding-message
-t05 SNI list [a,b,c]          | allowed.local    | allowed-pool  | reject bad_extension               | reject error-decoding-message
-t06 odd cipher_suites len     | allowed.local    | allowed-pool  | reject error_in_received_cipher_   | reject error-decoding-message
-t07 zero compression methods  | allowed.local    | allowed-pool  | reject no_compression_specified    | accept-parse allowed.local, reject at negotiation
-t08 garbage legacy ver +supver| allowed.local    | allowed-pool  | accept-parse allowed.local         | -
-t09 garbage legacy ver only   | allowed.local    | allowed-pool  | accept-parse allowed.local         | accept-parse allowed.local
-t10 record shorter than HS    | -                | default-pool  | reject wrong_version_number        | -
-t11 SNI trailing dot          | allowed.local.   | default-pool  | accept-parse allowed.local.        | -
-t15 ALPN list two protocols   | allowed.local    | allowed-pool  | accept-parse allowed.local         | -
-t16 supver garbage only       | allowed.local    | allowed-pool  | reject unsupported_protocol        | accept-parse; SupportedVersions=[31354] exposed; reject at negotiation</code></pre>
-
-<p>The row worth staring at is <strong>t04</strong>: SNI list <code>[b,a]</code> with <code>a</code> allowlisted:
-preread routes on <code>b</code> (first entry) while the list contains an allowlisted
-name. No case in the corpus produced a routed-on-X / served-Y divergence:
-every lenient form is either parsed identically by backend and preread, or
-refused by the backend, which is exactly why this is filed as a
-hardening-consistency note and not a vulnerability.</p>
-
-<h2>Suggested hardening</h2>
-<p>Mirroring the 1.31.9 style (decline instead of route):</p>
-<ul>
-<li>Decline a <code>server_name</code> list with more than one entry.</li>
-<li>Decline odd <code>cipher_suites</code> length.</li>
-<li>Decline <code>compression_methods</code> length 0.</li>
-<li>In the supported-versions handler, check that listed versions are plausible
-TLS versions before marking the session TLSv1.3.</li>
-<li>Optionally sanity-check the legacy <code>client_version</code> when
-<code>supported_versions</code> is absent.</li>
-</ul>
-
-<h2>Disclosure</h2>
-<p>Filed 2026-11-21 as
-<a href="https://github.com/nginx/nginx/issues/2013">nginx/nginx#2013</a> (&ldquo;Stream:
-ssl_preread still parses and routes on six malformed ClientHello forms
-(1.31.9 hardening follow-up)&rdquo;), open and labeled <code>bug</code> at the time of this
-write. The note requests no embargo and leaves severity to the maintainers&rsquo;
-discretion.</p>
-
-<hr>
-
-<p><em>All reproduction steps verified hands-on against pinned versions; every
-referenced artifact is public or reconstructable from public material. All testing was local, on loopback interfaces
-only; no third-party system was contacted.</em></p>
-
-<footer class="site">
-  <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).
-  <a href="https://github.com/matt-nodejam/security-writeups/blob/main/writeups/2026-11-six-malformed-clienthello-forms-nginx-ssl-preread.md">View source on GitHub</a> ·
-  Source repository: <a href="https://github.com/matt-nodejam/security-writeups">matt-nodejam/security-writeups</a> (MIT) ·
-  <a href="/">All writeups</a></p>
-</footer>
+<h1>Matt Jesc</h1>
+<p>This write-up moved.</p>
+<a class="go" href="https://mattjesc.github.io/writeups/nginx-ssl-preread-hardening.html">mattjesc.github.io/writeups/nginx-ssl-preread-hardening.html</a>
 </main>
 </body>
 </html>

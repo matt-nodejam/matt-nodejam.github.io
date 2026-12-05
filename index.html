@@ -3,53 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matt Jesc — security writeups</title>
-<meta name="description" content="Security research writeups by Matt Jesc (matt-nodejam): memory corruption in media parsers, file-format parsing bugs, TLS-stack hardening. Disclosure-first.">
-<link rel="stylesheet" href="/style.css">
+<title>Matt Jesc</title>
+<link rel="canonical" href="https://mattjesc.github.io/">
+<style>body{margin:0;font:17px/1.6 Helvetica,Arial,sans-serif;background:#fdfdfc;color:#1a1a1a}main{max-width:34rem;margin:0 auto;padding:22vh 1.25rem 4rem}h1{font-size:1.5rem;margin:0 0 .6rem}p{margin:.4rem 0 1.4rem;color:#445}a.go{display:inline-block;padding:.7rem 1.3rem;background:#0b4c8c;color:#fff;border-radius:5px;text-decoration:none}a.go:hover{opacity:.88}@media(prefers-color-scheme:dark){body{background:#16181d;color:#d7dae0}p{color:#8b93a1}a.go{background:#6db3f9;color:#10131a}}</style>
 </head>
 <body>
 <main>
-<header class="site">
-  <p class="title"><a href="/">Matt Jesc — security writeups</a></p>
-  <p class="byline">Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>) · independent security researcher, Nodejam</p>
-</header>
-
-<p>Offensive security, memory corruption, model and file-format parsers, and
-measurement of AI-assisted security tooling. Everything here describes work
-reported to the affected maintainers through their preferred channel and
-published only after the public record exists: disclosure-first, verified
-hands-on against pinned versions. No third-party production system was
-contacted for any of this work.</p>
-
-<h2>Writeups</h2>
-<ul class="postlist">
-  <li>
-    <p class="date">2026-11-28 · tags: <span class="tags"><a href="#t-mtools" id="t-mtools">mtools</a>, <a href="#t-fat" id="t-fat">FAT</a>, <a href="#t-dos" id="t-dos">denial of service</a>, <a href="#t-mdisc" id="t-mdisc">disclosure</a></span></p>
-    <p class="t"><a href="/writeups/mtools-divide-by-zero.html">One zero byte: a divide-by-zero in GNU mtools (CVE-2026-137327)</a></p>
-    <p class="d">One flipped byte in a FAT boot sector aborts mdir, minfo and mtype with SIGFPE on x86_64, 4.0.32 through 4.0.50; disclosed on the info-mtools list with a tested patch, CVE published 2026-11-26.</p>
-  </li>
-  <li>
-    <p class="date">2026-11-22, updated 2026-11-28 · tags: <span class="tags"><a href="#t-fltk" id="t-fltk">FLTK</a>, <a href="#t-bmp" id="t-bmp">BMP</a>, <a href="#t-incomplete" id="t-incomplete">incomplete fix</a>, <a href="#t-verify" id="t-verify">verification</a>, <a href="#t-memcor2" id="t-memcor2">memory corruption</a></span></p>
-    <p class="t"><a href="/writeups/fltk-incomplete-fix.html">The fix moved the bug: a complete incomplete-fix arc on FLTK (CVE-2026-116724)</a></p>
-    <p class="d">The fix for CVE-2026-116724 closed the allocation overflow but left the row-pointer wrap; reported with a tested fix shape, a two-site fix shipped in ~49h, independent ASan replay verified clean, closed cooperatively in ~56h.</p>
-  </li>
-  <li>
-    <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-vvdec" id="t-vvdec">vvdec</a>, <a href="#t-vvc" id="t-vvc">VVC/H.266</a>, <a href="#t-memcor" id="t-memcor">memory corruption</a>, <a href="#t-fuzz" id="t-fuzz">fuzzing</a>, <a href="#t-disclosure" id="t-disclosure">disclosure</a></span></p>
-    <p class="t"><a href="/writeups/vvdec-campaign.html">From issue to advisory: the vvdec campaign</a></p>
-    <p class="d">Four credited GitHub security advisories in the Fraunhofer HHI VVC/H.266 decoder, one HIGH use-after-free write and three out-of-bounds reads, from fuzz harness to publication.</p>
-  </li>
-  <li>
-    <p class="date">2026-11-21 · tags: <span class="tags"><a href="#t-nginx" id="t-nginx">nginx</a>, <a href="#t-tls" id="t-tls">TLS</a>, <a href="#t-sslpreread" id="t-sslpreread">ssl_preread</a>, <a href="#t-hardening" id="t-hardening">hardening</a>, <a href="#t-diff" id="t-diff">differential testing</a></span></p>
-    <p class="t"><a href="/writeups/nginx-ssl-preread-hardening.html">Six malformed ClientHello forms nginx still parses: the ssl_preread hardening note</a></p>
-    <p class="d">A local differential lab for <code>ngx_stream_ssl_preread_module</code> after the CVE-2026-123640 fixes: where preread is still more lenient than the TLS stacks it fronts.</p>
-  </li>
-</ul>
-
-<footer class="site">
-  <p>Author: Matt Jesc (<a href="https://github.com/matt-nodejam">matt-nodejam</a>).
-  Source repository: <a href="https://github.com/matt-nodejam/security-writeups">matt-nodejam/security-writeups</a> (MIT).
-  All writeups disclosure-first; reproduction steps verified hands-on against pinned versions.</p>
-</footer>
+<h1>Matt Jesc</h1>
+<p>My portfolio, credits and security write-ups now live on one page.</p>
+<a class="go" href="https://mattjesc.github.io/">mattjesc.github.io/</a>
 </main>
 </body>
 </html>
